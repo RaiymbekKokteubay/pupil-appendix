@@ -189,12 +189,12 @@ export default function WindowExplorer() {
                   ))}
                 </select>
               </label>
-              <div className="toggle">
-                <button type="button" onClick={() => go(safeIdx - 1)} aria-label="Previous window">
-                  ← Prev
+              <div className="segmented">
+                <button type="button" onClick={() => go(safeIdx - 1)}>
+                  Previous window
                 </button>
-                <button type="button" onClick={() => go(safeIdx + 1)} aria-label="Next window">
-                  Next →
+                <button type="button" onClick={() => go(safeIdx + 1)}>
+                  Next window
                 </button>
               </div>
             </div>

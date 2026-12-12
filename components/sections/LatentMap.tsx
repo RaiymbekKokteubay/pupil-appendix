@@ -12,9 +12,9 @@ const MAX_HIGHLIGHT = 3; // categorical slots that validate all-pairs
 
 type Pt = Latents["points"][number];
 
+/** The shell switches to the explorer view on this hash, and the explorer selects the window. */
 function openWindow(i: number) {
   window.location.hash = `window=${i}`;
-  document.getElementById("explorer")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 export default function LatentMap({ data }: { data: Latents }) {

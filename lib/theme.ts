@@ -1,9 +1,9 @@
-"use client";
-
-import { useEffect, useState } from "react";
-
-// Reference palette (dataviz skill). Categorical slots 1-3 validate all-pairs in both modes;
-// charts never show more than three categorical series at once.
+// Chart palette. One light theme: white paper, black ink, and a blue / red / gold triad for series.
+// The triad was run through the dataviz skill's validator (light mode, white surface, all pairs):
+// lightness band, chroma floor, colour-vision separation and normal-vision floor all pass. Gold is
+// below 3:1 against white, which the validator allows only with relief: every chart that uses it
+// also has a legend, a distinct marker shape or dash, and a table view.
+// These values are mirrored by the CSS custom properties in app/globals.css.
 export interface Theme {
   dark: boolean;
   surface: string;
@@ -14,48 +14,25 @@ export interface Theme {
   axis: string;
   neutral: string; // "the rest" fill, e.g. dropped windows
   gap: string; // missing-bin shading
-  series: [string, string, string]; // blue, orange, aqua
+  series: [string, string, string]; // blue, red, gold
 }
 
 export const LIGHT: Theme = {
   dark: false,
-  surface: "#fcfcfb",
-  ink: "#0b0b0b",
-  ink2: "#52514e",
-  muted: "#898781",
-  grid: "#e1e0d9",
-  axis: "#c3c2b7",
-  neutral: "#d6d5ce",
-  gap: "#f0efec",
-  series: ["#2a78d6", "#eb6834", "#1baf7a"],
+  surface: "#ffffff",
+  ink: "#000000",
+  ink2: "#3d3d3d",
+  muted: "#6b6b6b",
+  grid: "#e4e4e4",
+  axis: "#b8b8b8",
+  neutral: "#cfcfcf",
+  gap: "#ececec",
+  series: ["#1d4ed8", "#dc2f1c", "#d99a00"],
 };
 
-export const DARK: Theme = {
-  dark: true,
-  surface: "#1a1a19",
-  ink: "#f0efec",
-  ink2: "#c3c2b7",
-  muted: "#898781",
-  grid: "#2c2c2a",
-  axis: "#383835",
-  neutral: "#4a4a46",
-  gap: "#262624",
-  series: ["#3987e5", "#d95926", "#199e70"],
-};
-
+/** The site has a single theme; charts still take it as an argument so the palette lives in one place. */
 export function useTheme(): Theme {
-  const [dark, setDark] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const update = () => {
-      const forced = document.documentElement.dataset.theme;
-      setDark(forced ? forced === "dark" : mq.matches);
-    };
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-  return dark ? DARK : LIGHT;
+  return LIGHT;
 }
 
 export const MODEL_LABEL: Record<string, string> = {

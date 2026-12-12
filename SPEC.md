@@ -487,3 +487,19 @@ Participant-macro RMSE: for each test participant, pool squared errors over all 
   to be followed by a non-digit, so the full report values (`105.103`, `105.481`, `146.089`) passed
   unnoticed; this spec's list had `146.0` but not the rounded `146.1`. The check now reads the values from
   `provenance.json` and compares at each token's precision (§5.5), and it has its own tests (`npm test`).
+- **Front-end redesign (changes §4.2; no analysis, data or wording of findings changed).**
+  - *One view at a time.* A side rail (`components/Shell.tsx`) switches between seven views: Overview, A–E and
+    Sources (the former header and footer). Each view has its own hash (`#retention`, …); `#window=<i>` still
+    deep-links into E. Under 900 px the rail becomes a bar across the top. Without JavaScript all views show
+    in one column.
+  - *Overview.* The stat tiles are replaced by one test window replayed in real time
+    (`components/PupilReplay.tsx`): a disc whose diameter is proportional to the recorded value, beside its
+    trace. The window is the one the PDF appendix uses for figure E (`figures/figures_meta.json`), read at
+    build time. Window counts are a proportional strip and the three test RMSEs are bars, all from
+    `summary.json`.
+  - *Single light theme* (the "light/dark aware" requirement is dropped). Yellow rail, black and white,
+    and blue / red / gold for series (PPCA / VAE / masked rank four). The triad passes the palette
+    validator on a white surface for all pairs; gold is under 3:1 against white, so every chart using it
+    keeps a legend, a distinct marker or line swatch, and a table.
+  - *Type.* Archivo (variable, width axis), self-hosted at build time through `next/font/google`; the build
+    needs network access to fetch it once.

@@ -15,8 +15,8 @@ export function Section({
 }) {
   return (
     <section id={id} className="section" aria-labelledby={`${id}-title`}>
-      <header className="section-head">
-        <span className="section-letter" aria-hidden="true">
+      <header className="view-head">
+        <span className="disc" aria-hidden="true">
           {letter}
         </span>
         <div>
@@ -29,11 +29,21 @@ export function Section({
   );
 }
 
+/** Figure with a heading. A leading figure number ("A1. ...") is set apart from the rest of the title. */
 export function ChartBlock({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
+  const m = /^([A-Z]\d+)\.\s+(.*)$/.exec(title);
   return (
     <figure className="chart-block">
       <figcaption>
-        <h3>{title}</h3>
+        <h3>
+          {m ? (
+            <>
+              <span className="fig-id">{m[1]}</span> {m[2]}
+            </>
+          ) : (
+            title
+          )}
+        </h3>
         {note ? <p className="chart-note">{note}</p> : null}
       </figcaption>
       {children}
@@ -59,7 +69,11 @@ export function DoesNotShow({ children }: { children: ReactNode }) {
 }
 
 export function Source({ children }: { children: ReactNode }) {
-  return <p className="source">Source: {children}</p>;
+  return (
+    <p className="source">
+      Source: <span className="source-files">{children}</span>
+    </p>
+  );
 }
 
 export function Toggle<T extends string | number>({
@@ -76,18 +90,20 @@ export function Toggle<T extends string | number>({
   return (
     <div className="toggle" role="radiogroup" aria-label={label}>
       <span className="toggle-label">{label}</span>
-      {options.map((o) => (
-        <button
-          key={String(o.value)}
-          type="button"
-          role="radio"
-          aria-checked={o.value === value}
-          className={o.value === value ? "on" : ""}
-          onClick={() => onChange(o.value)}
-        >
-          {o.label}
-        </button>
-      ))}
+      <span className="segmented">
+        {options.map((o) => (
+          <button
+            key={String(o.value)}
+            type="button"
+            role="radio"
+            aria-checked={o.value === value}
+            className={o.value === value ? "on" : ""}
+            onClick={() => onChange(o.value)}
+          >
+            {o.label}
+          </button>
+        ))}
+      </span>
     </div>
   );
 }

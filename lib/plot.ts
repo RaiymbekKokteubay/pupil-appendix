@@ -1,14 +1,17 @@
 import type { Theme } from "./theme";
 
-/** Shared Plot options: theme colors, system font, recessive axes. */
+/** Shared Plot options: theme colors, the page's typeface, recessive axes. */
 export function base(theme: Theme, width: number, height: number) {
   return {
     width,
     height,
+    // Room for the axis titles, so they clear the tick labels.
+    marginTop: 30,
+    marginBottom: 46,
     style: {
       background: "transparent",
       color: theme.ink2,
-      fontFamily: 'system-ui, -apple-system, "Segoe UI", sans-serif',
+      fontFamily: 'var(--font-archivo), "Helvetica Neue", Arial, sans-serif',
       fontSize: "12px",
       overflow: "visible",
     } as Partial<CSSStyleDeclaration>,
