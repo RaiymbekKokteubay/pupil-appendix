@@ -9,14 +9,14 @@ It answers two descriptive questions using only files already saved in the team 
 
 The output is a one-page static site (Next.js on Vercel) and static figures for a 2-page PDF appendix.
 
-**Status:** M0 (scaffold). See [SPEC.md](SPEC.md) for the full design, checks and milestones.
+**Status:** M0–M9 done (extract, checks, figures, site). Not yet deployed. Takeaway text is still to be written by the student. See [SPEC.md](SPEC.md) for the design, checks and milestones.
 
 ## Inputs
 
 The team repository at commit `a6846b8b71c61c36b26963c6313609e046098501`, read-only:
 https://github.com/kwang3704/STAT4243_Final_Project
 
-## Rebuild (once implemented)
+## Rebuild
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
@@ -24,11 +24,20 @@ pip install -r extract/requirements.txt
 python extract/extract.py --team-repo /path/to/STAT4243_Final_Project --out public/data
 python -m unittest discover extract/tests
 pip install -r extract/requirements-figures.txt
-python extract/make_figures.py --data public/data --out figures --window <i>
-npm ci && npm run build
+python extract/make_figures.py --data public/data --out figures --window median-coverage
+npm ci
+npm run check   # JSON checks, no hand-typed report values, TypeScript
+npm run build   # static export to out/
 ```
 
 `extract.py` reproduces the report's headline values first and stops with an error if any differ. Every number on the site comes from the JSON it writes.
+
+## Layout
+
+- `extract/extract.py`: reads the team repo, verifies it, writes `public/data/*.json`
+- `extract/make_figures.py`: appendix figures in `figures/` (SVG + 300 dpi PNG), from the JSON only
+- `app/`, `components/`, `lib/`: Next.js static site (Observable Plot charts)
+- `scripts/`: build-time checks
 
 ## Units
 

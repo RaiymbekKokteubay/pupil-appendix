@@ -446,3 +446,13 @@ Participant-macro RMSE: for each test participant, pool squared errors over all 
 8. **Course rules.** Does the extra credit allow a public site, and does AI_USE.md need this planning conversation verbatim or an excerpt?
 9. **Validation-split latents.** Only test latents are saved. Is test-only acceptable for C (no recomputation of latents allowed under "no model training")?
 10. **Coordinate selection for the PDF.** With only 2 pages, which views go into the appendix (default: A1, A3, B small multiples, C eta² bars, D scatter, one E window)?
+
+## 9. Implementation notes and deviations (recorded during M1–M9)
+
+- **C, colour by participant → strip plot + highlight.** Twelve categorical colours fail the palette's colour-vision separation for scatter plots (only three slots validate all-pairs). C therefore uses a strip plot (one row per participant) and lets the viewer highlight up to three participants; all other points stay in one colour. The η² chart and its permutation reference are unchanged.
+- **Open-question defaults used:** top-k = 3 (Q2), flag threshold < 5 test windows (Q3), permutation baseline on (Q4), masked rank four shown in D and E with VAE seed 17 as the default overlay (Q5). Figure E uses `--window median-coverage` (the window whose coverage is closest to the median), which avoids picking a window by eye.
+- **No ESLint.** Next.js 16 no longer ships `next lint`; the site checks are `tsc --noEmit`, `scripts/check-data.mjs` and `scripts/no-literals.mjs`, plus `next build`.
+- **Pinned versions** (each at least two weeks old at build time): next 16.4.6, react 19.3.1, @observablehq/plot 0.6.19, typescript 5.9.3; numpy 2.4.4, pandas 3.0.2, matplotlib 3.10.8.
+- **Extra JSON:** `summary.json` (header strip) and `provenance.json` (commit, checksums, check results) in addition to the five analysis files.
+- **Docs on the site:** `scripts/copy-docs.mjs` copies AI_USE.md, DATA_ATTRIBUTION.md and the PDDL text into `public/` at build time so the footer links work.
+

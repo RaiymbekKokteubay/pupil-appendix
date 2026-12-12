@@ -20,3 +20,11 @@ next-env.d.ts
 
 # Local env
 .env*
+
+# Copied from repo root at build time
+public/AI_USE.md
+public/DATA_ATTRIBUTION.md
+public/LICENSE_StudyForrest_PDDL.txt
+
+# Local Claude Code session state
+.claude/

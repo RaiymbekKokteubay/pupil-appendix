@@ -16,6 +16,7 @@ The course asks for documented AI use with the relevant prompts. This file recor
   "unseen participants", PPCA parameters stored in standardized units, PPCA rotation non-identifiability,
   inflation of the between-participant share with small groups, unscored reconstructions inside gaps).
 - Wrote `SPEC.md`, then the M0 scaffold (`README.md`, `DATA_ATTRIBUTION.md`, `.gitignore`, this file).
+- Wrote the extract script, its tests, the figure script and the Next.js site (M1–M9), rendered the figures and pages in a headless browser to check layout, and fixed what it saw.
 
 ## What Claude Code did not do
 
@@ -142,3 +143,10 @@ Result: `SPEC.md`.
 > yes use matplotlib, start M0
 
 Result: SPEC open question 1 marked resolved (matplotlib allowed in `extract/make_figures.py` only); M0 scaffold files.
+
+### Prompt 4
+
+> commit it and start do the rest
+
+Result: commits for M0 through M9: `extract/extract.py` with provenance, schema, reproduction and cross-checks; 13 unit tests; `extract/make_figures.py`; the Next.js site with sections A–E. Claude Code chose the open-question defaults recorded in SPEC.md §9 and did not write any takeaway text. Deployment (M10) was left for the student to confirm.
+
