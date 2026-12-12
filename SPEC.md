@@ -1,6 +1,7 @@
 # SPEC — Interpretation appendix for "Evaluating Linear, Nonlinear, and Temporal Models of Partially Observed Pupil Dynamics"
 
-Status: draft for review. No implementation code exists yet.
+Status: implemented through M9 (extract script, figures, site); M10 (Vercel deploy) not done by the student's
+choice, and a 2-page LaTeX appendix was added instead (§9). M11 (takeaways) is the student's.
 Author of interpretation text: the student. This spec contains no findings.
 
 ## 0. Scope
@@ -356,7 +357,9 @@ pupil-appendix/
 │   ├── extract.py
 │   ├── make_figures.py
 │   ├── requirements.txt    # numpy, pandas (pinned); requirements-figures.txt adds matplotlib
+│   ├── make_latex.py       # added (§9): numbers.tex macros + figure copies for appendix/
 │   └── tests/test_extract.py   # stdlib unittest
+├── appendix/               # added (§9): appendix.tex, numbers.tex, figures/ for Overleaf
 ├── figures/                # exported SVG/PNG for the PDF appendix
 ├── app/ (layout.tsx, page.tsx, globals.css)
 ├── components/sections/{Header,Retention,Patterns,LatentMap,ParticipantError,WindowExplorer}.tsx
@@ -364,7 +367,8 @@ pupil-appendix/
 ├── lib/{types.ts,data.ts}
 ├── public/data/*.json      # committed; Vercel never runs Python
 ├── scripts/check-data.mjs  # validates JSON keys/lengths before build
-├── scripts/no-literals.mjs # fails if report numbers appear in TS/TSX source
+├── scripts/no-literals.mjs # fails if report numbers appear in TS/TSX/CSS source
+├── scripts/no-literals.test.mjs  # node:test tests for the check above
 ├── next.config.ts, package.json, tsconfig.json
 ```
 
@@ -404,7 +408,19 @@ Participant-macro RMSE: for each test participant, pool squared errors over all 
 
 ### 5.5 Site checks
 - `node scripts/check-data.mjs` (keys, array lengths 160/272/4, no NaN).
-- `node scripts/no-literals.mjs`: fails if `2295`, `775`, `229`, `274`, `272`, `105.1`, `105.48`, `146.0` appear in `app/` or `components/`.
+- `node scripts/no-literals.mjs`: fails if a report value appears as a number in `app/`, `components/` or `lib/`
+  (`.ts`, `.tsx`, `.js`, `.mjs`, `.css`). The forbidden values are not listed in the script: they are the
+  `expected` and `computed` values of the reproduction records in `public/data/provenance.json` (§5.2), so the
+  list cannot drift from `extract.py`. Every number token is compared at its own precision:
+  - an RMSE value matches when the token equals it rounded or truncated to the token's decimals
+    (for PPCA: `105.1`, `105.10`, `105.103`, `105.1026`, `105.102604`; for the VAE mean also `146.0`, `146.1`);
+  - a count matches as an integer, including comma-grouped (`2,295`), with a trailing `.0`, or as one
+    part of a comma list (`[3,272]`);
+  - counts below 100 (the participant counts 12 and 13) are skipped: they are too common in UI code to check;
+  - a missing source folder is an error, not a pass.
+- `npm test` (`node --test "scripts/*.test.mjs"`): tests for the check above. Full-precision, rounded and
+  truncated values are caught; unrelated numbers (`0.229`, `146.2`, `#272727`, `1,000`) are not; every scanned
+  file type fails the CLI; the real source passes against the real `provenance.json`.
 - `npx tsc --noEmit`, `npm run lint`, `npm run build` (static export to `out/`).
 - Manual: every section has its takeaway placeholder and "what this does not show" line; page works at 375 px.
 
@@ -413,7 +429,7 @@ Participant-macro RMSE: for each test participant, pool squared errors over all 
 2. `python extract/extract.py --team-repo /Users/raiymbek/Desktop/STAT4243_Final_Project --out public/data`
 3. `python -m unittest discover extract/tests`
 4. `pip install -r extract/requirements-figures.txt && python extract/make_figures.py --data public/data --out figures --window <i>`
-5. `npm ci && node scripts/check-data.mjs && node scripts/no-literals.mjs && npm run build`
+5. `npm ci && npm run check && npm run build` (`check` = check-data, no-literals, `npm test`, `tsc --noEmit`)
 6. Commit (including `public/data/` and `figures/`), push to the student's new GitHub repo.
 7. Vercel: import the repo, framework preset Next.js, default build command; output is the static export. No environment variables. Production deploy from `main`; previews from branches.
 
@@ -437,15 +453,19 @@ Participant-macro RMSE: for each test participant, pool squared errors over all 
 ## 8. Open questions (answer before the relevant milestone)
 
 1. **Figures dependency (M6). Resolved:** matplotlib is allowed in `extract/make_figures.py` only (via `extract/requirements-figures.txt`). `extract.py` stays numpy + pandas.
-2. **Top-k in A3.** Default k = 3. Different k, or report the k reaching 50%?
-3. **Small-n flag in C.** Default: fewer than 5 test windows (flags P22, P27). Different threshold?
-4. **Permutation baseline in C.** OK to add it (1,000 shuffles, seed 4243)?
-5. **Models shown.** Include masked rank four in D and E (default yes), and which VAE seed is the default overlay in E (default 17)?
-6. **Team consent for a public site.** The team repo's `docs/THIRD_PARTY.md` says no license is granted for team-authored code; the site republishes team results (derived numbers, reconstructions). Have teammates agreed to a public URL, or should the Vercel deployment be password-protected / unlisted?
+2. **Top-k in A3.** Default k = 3. Different k, or report the k reaching 50%? *Default used; both are reported (`top_k_share`, `k_for_half`).*
+3. **Small-n flag in C.** Default: fewer than 5 test windows (flags P22, P27). Different threshold? *Default used.*
+4. **Permutation baseline in C.** OK to add it (1,000 shuffles, seed 4243)? *Default used.*
+5. **Models shown.** Include masked rank four in D and E (default yes), and which VAE seed is the default overlay in E (default 17)? *Default used.*
+6. **Team consent for a public site.** The team repo's `docs/THIRD_PARTY.md` says no license is granted for team-authored code; the site republishes team results (derived numbers, reconstructions). Have teammates agreed to a public URL, or should the Vercel deployment be password-protected / unlisted? *Open. No public site was deployed (§9), so
+   this matters only if one is deployed later; the PDF appendix still shows team results.*
 7. **Credit line.** How should the team and report be credited on the site (names, link to the team repo)?
-8. **Course rules.** Does the extra credit allow a public site, and does AI_USE.md need this planning conversation verbatim or an excerpt?
-9. **Validation-split latents.** Only test latents are saved. Is test-only acceptable for C (no recomputation of latents allowed under "no model training")?
-10. **Coordinate selection for the PDF.** With only 2 pages, which views go into the appendix (default: A1, A3, B small multiples, C eta² bars, D scatter, one E window)?
+   *Open for the site. The LaTeX appendix credits the team by name with a link to the team repo and commit.*
+8. **Course rules.** Does the extra credit allow a public site, and does AI_USE.md need this planning conversation verbatim or an excerpt? *Open. AI_USE.md records the
+   prompts verbatim.*
+9. **Validation-split latents.** Only test latents are saved. Is test-only acceptable for C (no recomputation of latents allowed under "no model training")? *Test-only used.*
+10. **Coordinate selection for the PDF.** With only 2 pages, which views go into the appendix (default: A1, A3, B small multiples, C eta² bars, D scatter, one E window)? *Answered by the LaTeX appendix:
+   one figure per section A–E (§9).*
 
 ## 9. Implementation notes and deviations (recorded during M1–M9)
 
@@ -455,4 +475,15 @@ Participant-macro RMSE: for each test participant, pool squared errors over all 
 - **Pinned versions** (each at least two weeks old at build time): next 16.4.6, react 19.3.1, @observablehq/plot 0.6.19, typescript 5.9.3; numpy 2.4.4, pandas 3.0.2, matplotlib 3.10.8.
 - **Extra JSON:** `summary.json` (header strip) and `provenance.json` (commit, checksums, check results) in addition to the five analysis files.
 - **Docs on the site:** `scripts/copy-docs.mjs` copies AI_USE.md, DATA_ATTRIBUTION.md and the PDDL text into `public/` at build time so the footer links work.
-
+- **No Vercel deployment (M10 not done).** The student chose not to deploy; the site builds and passes its
+  checks but has no public URL. Open questions 6–8 therefore stay open.
+- **LaTeX appendix (added, not in the original plan).** `extract/make_latex.py` reads only `public/data/*.json`
+  and writes `appendix/numbers.tex` (every number in the appendix as a generated macro) and copies the vector
+  PDF figures into `appendix/figures/`. `appendix/appendix.tex` was written by Claude Code and holds method
+  descriptions, captions, descriptive counts and the "what this does not show" lines; the five takeaway boxes
+  are empty for the student. The student should review that prose before submitting it under their name.
+- **Figures also exported as PDF** (vector, for LaTeX) in addition to SVG and PNG.
+- **Literal check fixed after review.** The first `no-literals.mjs` searched for fixed short strings that had
+  to be followed by a non-digit, so the full report values (`105.103`, `105.481`, `146.089`) passed
+  unnoticed; this spec's list had `146.0` but not the rounded `146.1`. The check now reads the values from
+  `provenance.json` and compares at each token's precision (§5.5), and it has its own tests (`npm test`).

@@ -7,7 +7,8 @@
     "prebuild": "node scripts/copy-docs.mjs && node scripts/check-data.mjs && node scripts/no-literals.mjs",
     "build": "next build",
     "typecheck": "tsc --noEmit",
-    "check": "node scripts/check-data.mjs && node scripts/no-literals.mjs && tsc --noEmit"
+    "test": "node --test \"scripts/*.test.mjs\"",
+    "check": "node scripts/check-data.mjs && node scripts/no-literals.mjs && node --test \"scripts/*.test.mjs\" && tsc --noEmit"
   },
   "dependencies": {
     "@observablehq/plot": "0.6.19",
