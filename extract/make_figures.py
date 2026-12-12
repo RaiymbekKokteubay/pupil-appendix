@@ -65,6 +65,7 @@ plt.rcParams.update({
     "legend.frameon": False,
     "svg.hashsalt": "pupil-appendix",
     "svg.fonttype": "none",
+    "pdf.fonttype": 42,
 })
 
 
@@ -73,9 +74,10 @@ def load(data: Path, name: str) -> dict:
 
 
 def save(fig, out: Path, stem: str) -> list[Path]:
-    paths = [out / f"{stem}.svg", out / f"{stem}.png"]
+    paths = [out / f"{stem}.svg", out / f"{stem}.png", out / f"{stem}.pdf"]
     fig.savefig(paths[0], bbox_inches="tight", metadata={"Date": None})
     fig.savefig(paths[1], dpi=DPI, bbox_inches="tight", metadata={"Software": None})
+    fig.savefig(paths[2], bbox_inches="tight", metadata={"CreationDate": None, "ModDate": None})
     plt.close(fig)
     return paths
 
@@ -87,8 +89,8 @@ def ygrid(ax):
 
 def fig_retention(data: Path, out: Path):
     ret = load(data, "retention.json")
-    fig = plt.figure(figsize=(WIDTH_IN, 4.4), layout="constrained")
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.35, 1])
+    fig = plt.figure(figsize=(WIDTH_IN, 3.7), layout="constrained")
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.3, 1])
     # (a) retained vs dropped per participant, one column per run
     sub = gs[0, :].subgridspec(1, 3, wspace=0.08)
     participants = sorted({x["participant"] for x in ret["by_participant_run"]})
@@ -162,7 +164,7 @@ def fig_patterns(data: Path, out: Path):
     pat = load(data, "ppca_patterns.json")
     t = np.array(pat["t_s"])
     load_raw = np.array(pat["loading_raw"])
-    fig = plt.figure(figsize=(WIDTH_IN, 3.6), layout="constrained")
+    fig = plt.figure(figsize=(WIDTH_IN, 3.1), layout="constrained")
     gs = fig.add_gridspec(3, 2, height_ratios=[1, 1, 1])
     ax = fig.add_subplot(gs[0, :])
     ax.plot(t, pat["mean_raw"], color=INK, linewidth=1.2)
@@ -194,7 +196,7 @@ def fig_latents(data: Path, out: Path):
     ypos = {p: i for i, p in enumerate(parts)}
     z = np.array([p["z"] for p in pts])
     who = np.array([p["participant"] for p in pts])
-    fig = plt.figure(figsize=(WIDTH_IN, 4.4), layout="constrained")
+    fig = plt.figure(figsize=(WIDTH_IN, 3.6), layout="constrained")
     top, bottom = fig.subfigures(2, 1, height_ratios=[0.85, 2])
 
     ax = top.subplots()
@@ -241,7 +243,7 @@ def fig_participant_error(data: Path, out: Path):
     pe = load(data, "participant_error.json")
     rows = pe["rows"]
     x = np.array([r["train_windows"] for r in rows], float)
-    fig, ax = plt.subplots(figsize=(WIDTH_IN, 2.5), layout="constrained")
+    fig, ax = plt.subplots(figsize=(WIDTH_IN, 2.25), layout="constrained")
     dodge = {"masked_rank4": -0.6, "ppca": 0.0, "vae": 0.6}
     for key in ("masked_rank4", "ppca"):
         st = MODEL_STYLE[key]
@@ -290,7 +292,7 @@ def fig_window(data: Path, out: Path, spec: str, vae_seed: str):
     dt = t[1] - t[0]
     raw = np.array([np.nan if v is None else v for v in w["raw"]])
     observed = np.isfinite(raw)
-    fig, ax = plt.subplots(figsize=(WIDTH_IN, 2.2), layout="constrained")
+    fig, ax = plt.subplots(figsize=(WIDTH_IN, 2.0), layout="constrained")
     for a, b in w["gaps"]:
         ax.axvspan(t[a] - dt / 2, t[b - 1] + dt / 2, color=GAP_FILL, linewidth=0, zorder=0)
     for key, label, color in (("ppca", "PPCA", BLUE), (f"vae_seed{vae_seed}", f"VAE seed {vae_seed}", ORANGE)):
@@ -330,6 +332,9 @@ def main(argv=None) -> int:
     written += fig_participant_error(args.data, args.out)
     paths, i = fig_window(args.data, args.out, args.window, args.vae_seed)
     written += paths
+    meta = {"window_E": i, "window_rule": args.window, "vae_seed": args.vae_seed,
+            "files": sorted(p.name for p in written)}
+    (args.out / "figures_meta.json").write_text(json.dumps(meta, indent=1, sort_keys=True) + "\n")
     for p in written:
         print(f"[write] {p}")
     print(f"figure E uses test window {i}")

@@ -150,3 +150,9 @@ Result: SPEC open question 1 marked resolved (matplotlib allowed in `extract/mak
 
 Result: commits for M0 through M9: `extract/extract.py` with provenance, schema, reproduction and cross-checks; 13 unit tests; `extract/make_figures.py`; the Next.js site with sections A–E. Claude Code chose the open-question defaults recorded in SPEC.md §9 and did not write any takeaway text. Deployment (M10) was left for the student to confirm.
 
+### Prompt 5
+
+> nah its fine, lets just add apendix in overleaf
+
+Result: no deployment. `extract/make_latex.py` writes `appendix/numbers.tex` (every number as a LaTeX macro generated from the extracted JSON), copies vector PDF figures, and zips `appendix/` for Overleaf upload. Claude Code wrote `appendix/appendix.tex` with method descriptions, figure captions and "what this does not show" lines only; the five takeaway boxes are left empty for the student.
+

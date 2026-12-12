@@ -9,7 +9,7 @@ It answers two descriptive questions using only files already saved in the team 
 
 The output is a one-page static site (Next.js on Vercel) and static figures for a 2-page PDF appendix.
 
-**Status:** M0–M9 done (extract, checks, figures, site). Not yet deployed. Takeaway text is still to be written by the student. See [SPEC.md](SPEC.md) for the design, checks and milestones.
+**Status:** M0–M9 done (extract, checks, figures, site) plus the 2-page LaTeX appendix. The site is not deployed. Takeaway text is still to be written by the student. See [SPEC.md](SPEC.md) for the design, checks and milestones.
 
 ## Inputs
 
@@ -28,7 +28,14 @@ python extract/make_figures.py --data public/data --out figures --window median-
 npm ci
 npm run check   # JSON checks, no hand-typed report values, TypeScript
 npm run build   # static export to out/
+python extract/make_latex.py --data public/data --figures figures --out appendix   # Overleaf folder + appendix.zip
 ```
+
+## PDF appendix (Overleaf)
+
+Upload `appendix.zip` to Overleaf (New Project → Upload Project) and compile `appendix/appendix.tex` with pdfLaTeX.
+Write each takeaway in the second argument of `\takeaway{A}{...}` etc. Do not type numbers into the text: they come from
+`appendix/numbers.tex`, which `make_latex.py` regenerates.
 
 `extract.py` reproduces the report's headline values first and stops with an error if any differ. Every number on the site comes from the JSON it writes.
 

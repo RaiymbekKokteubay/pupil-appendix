@@ -28,3 +28,13 @@ public/LICENSE_StudyForrest_PDDL.txt
 
 # Local Claude Code session state
 .claude/
+
+# LaTeX build output (appendix/)
+appendix/*.aux
+appendix/*.log
+appendix/*.out
+appendix/*.fls
+appendix/*.fdb_latexmk
+appendix/*.synctex.gz
+appendix/appendix.pdf
+appendix.zip
