@@ -9,7 +9,7 @@ It answers two descriptive questions using only files already saved in the team 
 
 The output is a one-page static site (Next.js on Vercel) and static figures for a 2-page PDF appendix.
 
-**Status:** M0–M9 done (extract, checks, figures, site) plus the 2-page LaTeX appendix. The site is not deployed. Takeaway text is still to be written by the student. See [SPEC.md](SPEC.md) for the design, checks and milestones.
+**Status:** M0–M9 done (extract, checks, figures, site) plus the 2-page LaTeX appendix. The site is not deployed. The LaTeX appendix has drafted takeaways; the site still shows takeaway placeholders. See [SPEC.md](SPEC.md) for the design, checks and milestones.
 
 ## Inputs
 

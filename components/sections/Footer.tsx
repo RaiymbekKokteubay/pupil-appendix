@@ -35,8 +35,7 @@ export default function Footer({ provenance }: { provenance: Provenance }) {
       <section>
         <h2>AI use</h2>
         <p>
-          Built with Claude Code (Anthropic). Prompts and scope are recorded in <a href="AI_USE.md">AI_USE.md</a>. The
-          takeaways are written by the student.
+          Built with Claude Code (Anthropic). Scope is recorded in <a href="AI_USE.md">AI_USE.md</a>.
         </p>
       </section>
     </footer>

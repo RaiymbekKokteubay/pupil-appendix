@@ -113,6 +113,89 @@ def build_macros(data: Path, figures: Path) -> dict[str, str]:
         name = ["One", "Two", "Three", "Four"][e["k"] - 1]
         m[f"eta{name}"] = f"{e['observed']:.2f}"
         m[f"etaPerm{name}"] = f"{e['perm_p95']:.2f}"
+    m.update(takeaway_macros(ret, pat, lat, pe, win, w, meta))
+    return m
+
+
+def takeaway_macros(ret, pat, lat, pe, win, w, meta) -> dict[str, str]:
+    """Numbers quoted in the takeaway text, plus guards for its qualitative claims.
+
+    The takeaways are prose, so each claim that the numbers could contradict is checked here.
+    If the data change and a claim no longer holds, this stops instead of printing stale text.
+    """
+    def guard(ok: bool, claim: str) -> None:
+        if not ok:
+            raise SystemExit(f"takeaway claim no longer holds, rewrite the takeaway: {claim}")
+
+    m: dict[str, str] = {}
+    # A: share retained, and the per-participant retention rate
+    t = ret["totals"]
+    m["retainedPct"] = f"{t['retained'] / t['candidates'] * 100:.0f}\\%"
+    per: dict[int, list[int]] = {}
+    for r in ret["by_participant_run"]:
+        c = per.setdefault(r["participant"], [0, 0])
+        c[0] += r["retained"]
+        c[1] += r["candidate"]
+    rates = [c[0] / c[1] for c in per.values() if c[1]]
+    m["retRateMin"] = f"{min(rates) * 100:.0f}\\%"
+    m["retRateMax"] = f"{max(rates) * 100:.0f}\\%"
+
+    # B: level of loading 1 against the size of loadings 2-4
+    stats = {x["k"]: x for x in pat["loading_stats"]}
+    cols = list(zip(*pat["loading_raw"]))
+    flips = [sum(1 for u, v in zip(c, c[1:]) if u * v < 0) for c in cols]
+    rest_abs = max(max(abs(stats[k]["min"]), abs(stats[k]["max"])) for k in (2, 3, 4))
+    guard(flips[0] == 0 and stats[1]["min"] > 0, "loading 1 is positive over the whole window")
+    guard(all(f > 0 for f in flips[1:]), "loadings 2-4 each change sign within the window")
+    guard(stats[1]["min"] > 2 * rest_abs, "loading 1 is much larger than loadings 2-4")
+    m["loadOneMin"] = f"{stats[1]['min']:.0f}"
+    m["loadOneMax"] = f"{stats[1]['max']:.0f}"
+    m["loadRestAbsMax"] = f"{rest_abs:.0f}"
+    m["meanMin"] = f"{min(pat['mean_raw']):.0f}"
+    m["meanMax"] = f"{max(pat['mean_raw']):.0f}"
+
+    # C: coordinate 1 above the shuffled reference, coordinates 2-4 below it
+    eta = {e["k"]: e for e in lat["eta2"]}
+    guard(eta[1]["observed"] > eta[1]["perm_p95"], "eta2 of coordinate 1 exceeds the shuffled 95th percentile")
+    guard(all(eta[k]["observed"] < eta[k]["perm_p95"] for k in (2, 3, 4)),
+          "eta2 of coordinates 2-4 is below the shuffled 95th percentile")
+
+    # D: per-participant errors
+    rows = pe["rows"]
+    ppca = [r["rmse"]["ppca"] for r in rows]
+    guard(all(r["rmse"]["ppca"] < r["rmse"]["vae_min"] for r in rows), "PPCA is below every VAE seed for every participant")
+    guard(all(r["rmse"]["masked_rank4"] < r["rmse"]["vae_min"] for r in rows),
+          "masked rank four is below every VAE seed for every participant")
+    with_train = [r["rmse"]["ppca"] for r in rows if not r["zero_train"]]
+    zero = [r for r in rows if r["zero_train"]]
+    guard(all(min(with_train) <= r["rmse"]["ppca"] <= max(with_train) for r in zero),
+          "zero-training participants fall inside the range of the others")
+    top = sorted(rows, key=lambda r: -r["train_windows"])[:3]
+    guard(max(r["rmse"]["ppca"] for r in top) > 2 * min(r["rmse"]["ppca"] for r in top),
+          "the three participants with most training windows include low and high errors")
+    m["ppcaPartMin"] = f"{min(ppca):.1f}"
+    m["ppcaPartMax"] = f"{max(ppca):.1f}"
+    m["rankGapMax"] = f"{max(abs(r['rmse']['ppca'] - r['rmse']['masked_rank4']) for r in rows):.1f}"
+    m["topTrainList"] = join_list([f"P{r['participant']} {r['rmse']['ppca']:.1f}" for r in top])
+    m["zeroTrainRmseList"] = join_list([f"P{r['participant']} {r['rmse']['ppca']:.1f}" for r in zero])
+
+    # E: the example window
+    vae_key = f"vae_seed{meta['vae_seed']}"
+    raw = [v for v in w["raw"] if v is not None]
+    ws = win["windows"]
+    better = sum(1 for x in ws if x["rmse_observed"]["ppca"] < x["rmse_observed"][vae_key])
+    guard(w["rmse_observed"]["ppca"] < w["rmse_observed"][vae_key], "PPCA has the lower error in the example window")
+    guard(better == len(ws), "PPCA has the lower observed-bin error in every test window")
+    guard(max(w["recon"][vae_key]) - min(w["recon"][vae_key]) < 0.25 * (max(raw) - min(raw)),
+          "the VAE reconstruction of the example window spans a narrow band")
+    guard(min(w["recon"]["ppca"]) > min(raw), "PPCA does not reach the recorded minimum of the example window")
+    m["windowERmsePPCA"] = f"{w['rmse_observed']['ppca']:.1f}"
+    m["windowERmseVAE"] = f"{w['rmse_observed'][vae_key]:.1f}"
+    m["windowERawMin"] = f"{min(raw):.0f}"
+    m["windowERawMax"] = f"{max(raw):.0f}"
+    m["windowEPpcaMin"] = f"{min(w['recon']['ppca']):.0f}"
+    m["windowEVaeMin"] = f"{min(w['recon'][vae_key]):.0f}"
+    m["windowEVaeMax"] = f"{max(w['recon'][vae_key]):.0f}"
     return m
 
 
