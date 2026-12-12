@@ -176,6 +176,7 @@ def takeaway_macros(ret, pat, lat, pe, win, w, meta) -> dict[str, str]:
     m["ppcaPartMin"] = f"{min(ppca):.1f}"
     m["ppcaPartMax"] = f"{max(ppca):.1f}"
     m["rankGapMax"] = f"{max(abs(r['rmse']['ppca'] - r['rmse']['masked_rank4']) for r in rows):.1f}"
+    m["nTopTrain"] = str(len(top))
     m["topTrainList"] = join_list([f"P{r['participant']} {r['rmse']['ppca']:.1f}" for r in top])
     m["zeroTrainRmseList"] = join_list([f"P{r['participant']} {r['rmse']['ppca']:.1f}" for r in zero])
 
