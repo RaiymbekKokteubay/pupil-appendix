@@ -17,7 +17,6 @@ This file records how AI was used for this appendix.
   inflation of the between-participant share with small groups, unscored reconstructions inside gaps).
 - Wrote `SPEC.md`, then the M0 scaffold (`README.md`, `DATA_ATTRIBUTION.md`, `.gitignore`, this file).
 - Wrote the extract script, its tests, the figure script and the Next.js site (M1–M9), rendered the figures and pages in a headless browser to check layout, and fixed what it saw.
-- Wrote the LaTeX appendix, including the section added to the report, and drafted its five takeaways. Each number in them is a generated macro, and the build stops if the data no longer support a claim.
 
 ## What Claude Code did not do
 
