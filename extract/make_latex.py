@@ -131,6 +131,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data", type=Path, default=Path("public/data"))
     ap.add_argument("--figures", type=Path, default=Path("figures"))
     ap.add_argument("--out", type=Path, default=Path("appendix"))
+    ap.add_argument("--entry", default="appendix.tex", help="hand-written .tex file that must exist in --out")
     args = ap.parse_args(argv)
 
     (args.out / "figures").mkdir(parents=True, exist_ok=True)
@@ -139,14 +140,15 @@ def main(argv=None) -> int:
         shutil.copy2(args.figures / f"{stem}.pdf", args.out / "figures" / f"{stem}.pdf")
     for doc in ("LICENSE_StudyForrest_PDDL.txt",):
         shutil.copy2(doc, args.out / doc)
-    if not (args.out / "appendix.tex").exists():
-        raise SystemExit(f"{args.out / 'appendix.tex'} is missing")
+    if not (args.out / args.entry).exists():
+        raise SystemExit(f"{args.out / args.entry} is missing")
 
     zpath = args.out.with_suffix(".zip")
     with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
         for f in sorted(args.out.rglob("*")):
-            if f.is_file() and f.suffix not in (".aux", ".log", ".out", ".fls", ".fdb_latexmk", ".synctex.gz") \
-                    and f.name != "appendix.pdf":
+            build_output = f.suffix in (".aux", ".log", ".out", ".fls", ".fdb_latexmk", ".synctex.gz") \
+                or (f.suffix == ".pdf" and f.parent.name != "figures")
+            if f.is_file() and not build_output:
                 z.write(f, f.relative_to(args.out.parent))
     print(f"[write] {args.out / 'numbers.tex'}")
     print(f"[write] {args.out / 'figures'}/*.pdf ({len(FIGURES)} figures)")

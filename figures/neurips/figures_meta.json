@@ -1,0 +1,22 @@
+{
+ "files": [
+  "A_retention.pdf",
+  "A_retention.png",
+  "A_retention.svg",
+  "B_patterns.pdf",
+  "B_patterns.png",
+  "B_patterns.svg",
+  "C_latents.pdf",
+  "C_latents.png",
+  "C_latents.svg",
+  "D_participant_error.pdf",
+  "D_participant_error.png",
+  "D_participant_error.svg",
+  "E_example_window.pdf",
+  "E_example_window.png",
+  "E_example_window.svg"
+ ],
+ "vae_seed": "17",
+ "window_E": 3,
+ "window_rule": "median-coverage"
+}

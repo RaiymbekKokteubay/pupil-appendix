@@ -114,7 +114,7 @@ def fig_retention(data: Path, out: Path):
         ax.set_title(f"Run {seg} ({split})", fontweight="normal", color=INK2)
         if j == 1:
             ax.set_xlabel("Candidate windows")
-    fig.suptitle("a  Windows retained at the coverage cutoff", x=0.0, ha="left", fontsize=7,
+    fig.suptitle("a  Windows retained at the coverage cutoff" if WIDTH_IN >= 3.2 else "a  Retained at cutoff", x=0.0, ha="left", fontsize=7,
                  fontweight="bold", color=INK)
     handles = [plt.Rectangle((0, 0), 1, 1, color=BLUE), plt.Rectangle((0, 0), 1, 1, color=NEUTRAL_FILL)]
     fig.legend(handles, ["Retained", "Dropped"], loc="outside upper right", ncol=2)
@@ -257,9 +257,10 @@ def fig_participant_error(data: Path, out: Path):
     for r in rows:
         if r["zero_train"]:
             n = r["test_windows"]
-            ax.annotate(f"P{r['participant']}\n{n} test win.", (dodge["masked_rank4"], r["rmse"]["masked_rank4"]),
-                        xytext=(-5, 0), textcoords="offset points", fontsize=5.5, color=INK,
-                        va="center", ha="right", linespacing=1.0)
+            ann = ax.annotate(f"P{r['participant']}\n{n} test win.", (dodge["masked_rank4"], r["rmse"]["masked_rank4"]),
+                              xytext=(-5, 0), textcoords="offset points", fontsize=5.5, color=INK,
+                              va="center", ha="right", linespacing=1.0)
+            ann.set_in_layout(False)
     ax.axvspan(-1.5, 1.5, color=GAP_FILL, zorder=0, linewidth=0)
     ax.set_ylim(min(ax.get_ylim()[0], 40), ax.get_ylim()[1] * 1.04)
     ax.text(0, ax.get_ylim()[0] + 2, "no training\nwindows", ha="center", va="bottom", fontsize=5.5, color=INK2)
@@ -268,7 +269,7 @@ def fig_participant_error(data: Path, out: Path):
     ax.set_xlabel("Retained training windows (run 1)")
     ax.set_ylabel("Test RMSE (raw pupil units)")
     ax.set_title("Per-participant observed-input reconstruction error")
-    ax.legend(loc="upper left", bbox_to_anchor=(0, -0.22), ncol=3, columnspacing=0.8, handletextpad=0.2)
+    fig.legend(loc="outside lower center", ncol=3 if WIDTH_IN >= 3.2 else 2, columnspacing=0.8, handletextpad=0.2)
     ygrid(ax)
     return save(fig, out, "D_participant_error")
 
@@ -309,21 +310,23 @@ def fig_window(data: Path, out: Path, spec: str, vae_seed: str):
     ax.set_ylabel("Pupil (raw units)")
     ax.set_title(f"Test window {i}: P{w['participant']}, run {w['segment']}, "
                  f"start {w['start_s']:.0f} s, coverage {w['coverage']:.0%}")
-    ax.legend(loc="upper left", bbox_to_anchor=(0, -0.25), ncol=3, columnspacing=0.8, handletextpad=0.3)
-    fig.text(1.0, -0.02, "Shaded: missing bins. Dashed: reconstruction inside gaps (never scored).",
-             ha="right", va="top", fontsize=5.5, color=MUTED, transform=fig.transFigure)
+    fig.legend(loc="outside lower center", ncol=3 if WIDTH_IN >= 3.2 else 2, columnspacing=0.8, handletextpad=0.3)
+    # The caption (LaTeX) explains shading and dashes; no in-figure note, so it cannot collide with the legend.
     ygrid(ax)
     return save(fig, out, "E_example_window"), i
 
 
 def main(argv=None) -> int:
+    global WIDTH_IN
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--data", type=Path, default=Path("public/data"))
     ap.add_argument("--out", type=Path, default=Path("figures"))
     ap.add_argument("--window", required=True,
                     help="test window index (0-271) for figure E, or 'median-coverage'")
     ap.add_argument("--vae-seed", default="17", choices=("17", "29", "43"))
+    ap.add_argument("--width", type=float, default=WIDTH_IN, help="figure width in inches (heights stay fixed)")
     args = ap.parse_args(argv)
+    WIDTH_IN = args.width
     args.out.mkdir(parents=True, exist_ok=True)
     written = []
     written += fig_retention(args.data, args.out)
